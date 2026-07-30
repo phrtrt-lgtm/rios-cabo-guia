@@ -787,23 +787,7 @@ const Index = () => {
           <h3 className="text-2xl font-semibold text-secondary mb-6">{t("category.asian")}</h3>
           <div className="rios-card-grid">
             <RestaurantCard 
-              name="Fixi Kaiseki"
-              description="Projeto kaiseki com menu sazonal do mar. Operação intimista, reservas essenciais."
-              address="R. Almirante Barroso, 392 - Passagem"
-              hours="Qui-Sáb 19h-23h, Dom 12h-16h"
-              priceRange="$$$"
-              category="Japonês"
-              distanceBadge={origin && getETA('fixi-kaiseki') ? (
-                <DistanceBadge 
-                  walkingMinutes={getETA('fixi-kaiseki')?.walkingMinutes || null}
-                  drivingMinutes={getETA('fixi-kaiseki')?.drivingMinutes || null}
-                  currentMode={currentMode}
-                  isFallback={getETA('fixi-kaiseki')?.isFallback}
-                  originAddress={origin.address}
-                />
-              ) : undefined}
-            />
-            <RestaurantCard 
+
               name="Kento Cozinha Oriental"
               description="Japonês à la carte e rodízio tradicional."
               address="Av. Assunção, 294 - Centro"
