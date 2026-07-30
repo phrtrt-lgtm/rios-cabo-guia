@@ -221,10 +221,11 @@ export const restaurantPlaces: PlaceCoords[] = [
     id: 'delirios',
     name: 'Delírios',
     category: 'restaurant',
-    lat: -22.8819,
-    lng: -41.9992,
-    bairro: 'Passagem',
-    description: 'Cardápio variado e frutos do mar à beira do canal',
+    lat: -22.8122,
+    lng: -41.9958,
+    bairro: 'Peró',
+    description: 'Cardápio variado e frutos do mar perto da Praia do Peró',
+
   },
 
   {
