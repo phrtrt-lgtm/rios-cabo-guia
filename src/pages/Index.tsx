@@ -787,23 +787,7 @@ const Index = () => {
           <h3 className="text-2xl font-semibold text-secondary mb-6">{t("category.asian")}</h3>
           <div className="rios-card-grid">
             <RestaurantCard 
-              name="Fixi Kaiseki"
-              description="Projeto kaiseki com menu sazonal do mar. Operação intimista, reservas essenciais."
-              address="R. Almirante Barroso, 392 - Passagem"
-              hours="Qui-Sáb 19h-23h, Dom 12h-16h"
-              priceRange="$$$"
-              category="Japonês"
-              distanceBadge={origin && getETA('fixi-kaiseki') ? (
-                <DistanceBadge 
-                  walkingMinutes={getETA('fixi-kaiseki')?.walkingMinutes || null}
-                  drivingMinutes={getETA('fixi-kaiseki')?.drivingMinutes || null}
-                  currentMode={currentMode}
-                  isFallback={getETA('fixi-kaiseki')?.isFallback}
-                  originAddress={origin.address}
-                />
-              ) : undefined}
-            />
-            <RestaurantCard 
+
               name="Kento Cozinha Oriental"
               description="Japonês à la carte e rodízio tradicional."
               address="Av. Assunção, 294 - Centro"
@@ -876,6 +860,44 @@ const Index = () => {
             />
           </div>
         </div>
+
+        {/* Passagem: bares, petiscos e música ao vivo */}
+        <div className="mb-12">
+          <h3 className="text-2xl font-semibold text-secondary mb-6">Passagem — Bares & Música ao Vivo</h3>
+          <div className="rios-card-grid">
+            <RestaurantCard
+              name="The Duck Pub"
+              description="Pub no Bairro da Passagem com música ao vivo quase todas as noites, chopp gelado, porções e hambúrgueres. Clima animado, bom para grupos."
+              address="Bairro da Passagem, Cabo Frio"
+              hours="A partir das 18h (música ao vivo à noite)"
+              priceRange="$$"
+              category="Pub / Música ao vivo"
+            />
+            <RestaurantCard
+              name="Boteco Itapiava"
+              description="Boteco tradicional da Passagem com pratos executivos, petiscos fartos e música ao vivo. Boa relação preço/porção."
+              address="Bairro da Passagem, Cabo Frio"
+              priceRange="$$"
+              category="Boteco / Música ao vivo"
+            />
+            <RestaurantCard
+              name="Bamba"
+              description="Opção barata para comer e beber na Passagem: petiscos, cerveja gelada e clima despojado. Ideal para começar a noite sem gastar muito."
+              address="Bairro da Passagem, Cabo Frio"
+              priceRange="$"
+              category="Bar / Petiscos"
+            />
+            <RestaurantCard
+              name="Delírios"
+              description="Restaurante da Passagem com cardápio variado, frutos do mar e pratos para dividir, em ambiente à beira do canal."
+              address="Bairro da Passagem, Cabo Frio"
+              priceRange="$$"
+              category="Frutos do mar"
+            />
+          </div>
+        </div>
+
+
 
         {/* Hamburguerias */}
         <div className="mb-12">
@@ -1224,8 +1246,30 @@ const Index = () => {
                 <p className="flex items-center gap-2"><span className="text-primary">🌙</span><span>{t("buzios.rdp.crowded")}</span></p>
               </div>
             </div>
+            <RestaurantCard
+              name="Nami"
+              description="Cozinha nikkei/japonesa contemporânea com sushi autoral e drinks. Ambiente sofisticado — reserva recomendada no verão."
+              address="Rua das Pedras - Centro, Búzios"
+              priceRange="$$$"
+              category="Japonês"
+            />
+            <RestaurantCard
+              name="Anexo"
+              description="Bistrô descontraído com pratos de autor, boa carta de vinhos e clima intimista fora do burburinho da rua principal."
+              address="Centro, Búzios"
+              priceRange="$$$"
+              category="Contemporâneo"
+            />
+            <RestaurantCard
+              name="Cantô"
+              description="Cozinha brasileira contemporânea com frutos do mar e ambiente charmoso. Ótimo para jantar mais tranquilo."
+              address="Centro, Búzios"
+              priceRange="$$$"
+              category="Brasileiro"
+            />
           </div>
         </div>
+
 
         {/* Roteiros Búzios */}
         <div className="mb-8">
