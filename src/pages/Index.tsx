@@ -1208,8 +1208,30 @@ const Index = () => {
                 <p className="flex items-center gap-2"><span className="text-primary">🌙</span><span>{t("buzios.rdp.crowded")}</span></p>
               </div>
             </div>
+            <RestaurantCard
+              name="Nami"
+              description="Cozinha nikkei/japonesa contemporânea com sushi autoral e drinks. Ambiente sofisticado — reserva recomendada no verão."
+              address="Rua das Pedras - Centro, Búzios"
+              priceRange="$$$"
+              category="Japonês"
+            />
+            <RestaurantCard
+              name="Anexo"
+              description="Bistrô descontraído com pratos de autor, boa carta de vinhos e clima intimista fora do burburinho da rua principal."
+              address="Centro, Búzios"
+              priceRange="$$$"
+              category="Contemporâneo"
+            />
+            <RestaurantCard
+              name="Cantô"
+              description="Cozinha brasileira contemporânea com frutos do mar e ambiente charmoso. Ótimo para jantar mais tranquilo."
+              address="Centro, Búzios"
+              priceRange="$$$"
+              category="Brasileiro"
+            />
           </div>
         </div>
+
 
         {/* Roteiros Búzios */}
         <div className="mb-8">
