@@ -889,11 +889,12 @@ const Index = () => {
             />
             <RestaurantCard
               name="Delírios"
-              description="Restaurante da Passagem com cardápio variado, frutos do mar e pratos para dividir, em ambiente à beira do canal."
-              address="Bairro da Passagem, Cabo Frio"
+              description="Restaurante no Peró com cardápio variado, frutos do mar e pratos para dividir, perto da praia."
+              address="Praia do Peró, Cabo Frio"
               priceRange="$$"
               category="Frutos do mar"
             />
+
           </div>
         </div>
 
