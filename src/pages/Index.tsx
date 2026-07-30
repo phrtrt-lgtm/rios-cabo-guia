@@ -861,6 +861,44 @@ const Index = () => {
           </div>
         </div>
 
+        {/* Passagem: bares, petiscos e música ao vivo */}
+        <div className="mb-12">
+          <h3 className="text-2xl font-semibold text-secondary mb-6">Passagem — Bares & Música ao Vivo</h3>
+          <div className="rios-card-grid">
+            <RestaurantCard
+              name="The Duck Pub"
+              description="Pub no Bairro da Passagem com música ao vivo quase todas as noites, chopp gelado, porções e hambúrgueres. Clima animado, bom para grupos."
+              address="Bairro da Passagem, Cabo Frio"
+              hours="A partir das 18h (música ao vivo à noite)"
+              priceRange="$$"
+              category="Pub / Música ao vivo"
+            />
+            <RestaurantCard
+              name="Boteco Itapiava"
+              description="Boteco tradicional da Passagem com pratos executivos, petiscos fartos e música ao vivo. Boa relação preço/porção."
+              address="Bairro da Passagem, Cabo Frio"
+              priceRange="$$"
+              category="Boteco / Música ao vivo"
+            />
+            <RestaurantCard
+              name="Bamba"
+              description="Opção barata para comer e beber na Passagem: petiscos, cerveja gelada e clima despojado. Ideal para começar a noite sem gastar muito."
+              address="Bairro da Passagem, Cabo Frio"
+              priceRange="$"
+              category="Bar / Petiscos"
+            />
+            <RestaurantCard
+              name="Delírios"
+              description="Restaurante da Passagem com cardápio variado, frutos do mar e pratos para dividir, em ambiente à beira do canal."
+              address="Bairro da Passagem, Cabo Frio"
+              priceRange="$$"
+              category="Frutos do mar"
+            />
+          </div>
+        </div>
+
+
+
         {/* Hamburguerias */}
         <div className="mb-12">
           <h3 className="text-2xl font-semibold text-secondary mb-6">{t("category.burgers")}</h3>
