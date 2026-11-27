@@ -1,7 +1,8 @@
-import { Camera, Clock, Lightbulb, MapPin } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { DistanceBadge } from './DistanceBadge';
-import { useLanguage } from '@/contexts/LanguageContext';
+import { Camera, Clock } from "lucide-react";
+import { DistanceBadge } from "./DistanceBadge";
+import { Materia, LinkMapa } from "@/components/jornal/Materia";
+import type { Gravura } from "@/data/gravuras";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface PhotoSpotCardProps {
   name: string;
@@ -11,9 +12,10 @@ interface PhotoSpotCardProps {
   angle: string;
   tip: string;
   mapsUrl: string;
+  imagem?: Gravura;
   walkingMinutes: number | null;
   drivingMinutes: number | null;
-  currentMode: 'walking' | 'driving';
+  currentMode: "walking" | "driving";
   isFallback?: boolean;
   originAddress?: string;
 }
@@ -26,6 +28,7 @@ export const PhotoSpotCard = ({
   angle,
   tip,
   mapsUrl,
+  imagem,
   walkingMinutes,
   drivingMinutes,
   currentMode,
@@ -35,63 +38,45 @@ export const PhotoSpotCard = ({
   const { t } = useLanguage();
 
   const windowLabels: Record<string, string> = {
-    'golden-sunrise': t("photospots.goldenSunrise"),
-    'golden-sunset': t("photospots.goldenSunset"),
-    'blue-hour': t("photospots.blueHour"),
-    'golden-morning': t("photospots.goldenMorning"),
+    "golden-sunrise": t("photospots.goldenSunrise"),
+    "golden-sunset": t("photospots.goldenSunset"),
+    "blue-hour": t("photospots.blueHour"),
+    "golden-morning": t("photospots.goldenMorning"),
   };
+  const cidade = city === "Armação dos Búzios" ? "Búzios" : city;
 
   return (
-    <article className="group bg-card rounded-2xl border border-border overflow-hidden shadow-sm hover:shadow-md hover:border-primary/40 transition-all duration-200">
-      <div className="flex gap-3 sm:gap-4 p-3 sm:p-4">
-        {/* Icon */}
-        <div className="flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-gradient-to-br from-primary/15 to-accent/15 flex items-center justify-center">
-          <Camera className="w-7 h-7 sm:w-9 sm:h-9 text-primary" />
-        </div>
-
-        {/* Content */}
-        <div className="flex-1 min-w-0 flex flex-col">
-          <div className="flex items-start justify-between gap-2 mb-1">
-            <h3 className="font-display text-[17px] sm:text-lg font-bold text-noite leading-tight truncate">
-              {name}
-            </h3>
-            <DistanceBadge
-              walkingMinutes={walkingMinutes}
-              drivingMinutes={drivingMinutes}
-              currentMode={currentMode}
-              isFallback={isFallback}
-              originAddress={originAddress}
-            />
-          </div>
-
-          <p className="text-xs text-muted-foreground mb-1.5 truncate">
-            {city} • {bairro}
-          </p>
-
-          <Badge variant="secondary" className="w-fit text-[10px] py-0 px-1.5 h-5 rounded-full mb-2">
-            <Clock className="h-2.5 w-2.5 mr-1" />
-            {windowLabels[bestWindow] || bestWindow}
-          </Badge>
-
-          <p className="text-xs text-foreground/80 leading-snug line-clamp-2 mb-1">
-            <span className="font-medium">{t("common.angle")}:</span> {angle}
-          </p>
-
-          <p className="flex items-start gap-1.5 text-[11px] text-muted-foreground leading-snug mb-2">
-            <Lightbulb className="h-3 w-3 text-secondary mt-0.5 shrink-0" />
-            <span className="line-clamp-2">{tip}</span>
-          </p>
-
-          <div className="mt-auto pt-1.5">
-            <button
-              onClick={() => window.open(mapsUrl, '_blank')}
-              className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-medium bg-secondary text-secondary-foreground px-2.5 py-1 rounded-full hover:bg-secondary/90 transition-colors"
-            >
-              <MapPin className="w-3 h-3" /> {t("common.howToGet")}
-            </button>
-          </div>
-        </div>
-      </div>
-    </article>
+    <Materia
+      imagem={imagem}
+      alt={`${name}, ${city}`}
+      chapeu={`${cidade} · ${bairro}`}
+      selo={
+        <DistanceBadge
+          walkingMinutes={walkingMinutes}
+          drivingMinutes={drivingMinutes}
+          currentMode={currentMode}
+          isFallback={isFallback}
+          originAddress={originAddress}
+        />
+      }
+      titulo={name}
+      fichas={
+        <span className="ficha forte">
+          <Clock aria-hidden />
+          {windowLabels[bestWindow] || bestWindow}
+        </span>
+      }
+      linhas={
+        <li>
+          <Camera aria-hidden />
+          <span>
+            <strong>{t("common.angle")}:</strong> {angle}
+          </span>
+        </li>
+      }
+      dica={tip}
+      rotuloDica="Truque do fotógrafo"
+      acoes={<LinkMapa href={mapsUrl}>{t("common.howToGet")}</LinkMapa>}
+    />
   );
 };

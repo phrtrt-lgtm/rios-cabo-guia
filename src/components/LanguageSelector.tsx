@@ -26,7 +26,7 @@ export function LanguageSelector() {
         <Button 
           variant="ghost" 
           size="sm" 
-          className="gap-2 h-9 rounded-full px-3 bg-white/10 border border-white/20 backdrop-blur-md text-white hover:bg-white/20 hover:text-white"
+          className="gap-2 h-8 rounded-full px-3 border border-noite/40 text-noite text-[11px] font-extrabold tracking-[0.08em] hover:bg-white hover:text-noite"
           disabled={isLoading}
         >
           <Globe className="h-4 w-4" />

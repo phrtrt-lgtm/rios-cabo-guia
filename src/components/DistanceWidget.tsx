@@ -216,20 +216,20 @@ export const DistanceWidget = ({
 
   return (
     <>
-      <div className="sticky top-[57px] z-40 bg-background/90 backdrop-blur-xl border-b border-border/60">
-        <div className="container mx-auto px-4 py-4 max-w-5xl">
+      <div>
+        <div>
           <div className="flex flex-col gap-3">
             {/* Input e botões principais */}
             <div className="flex flex-col md:flex-row gap-2 items-start md:items-center">
               <div className="w-full md:flex-1">
                 <Input
                   ref={inputRef}
-                  placeholder="Digite um endereço em Cabo Frio..."
+                  placeholder="Endereço da sua hospedagem em Cabo Frio"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && handleSetOrigin()}
                   disabled={isLoading}
-                  className="w-full rounded-full px-5 h-11"
+                  className="w-full rounded-none border-noite px-4 h-11 bg-creme"
                 />
               </div>
               <div className="flex flex-row gap-2 w-full md:w-auto">
@@ -241,7 +241,7 @@ export const DistanceWidget = ({
                   className="flex-1 md:flex-none rounded-full h-11 px-5 font-display"
                 >
                   <MapPin className="h-4 w-4 mr-2" />
-                  Definir base
+                  Calcular tempos
                 </Button>
                 <Button
                   onClick={handleUseMyLocation}

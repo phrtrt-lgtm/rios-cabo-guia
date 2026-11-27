@@ -33,7 +33,7 @@ export const StickyCategoryNav = ({ items }: StickyCategoryNavProps) => {
   const handleClick = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
-      const y = el.getBoundingClientRect().top + window.scrollY - 60;
+      const y = el.getBoundingClientRect().top + window.scrollY - 56;
       window.scrollTo({ top: y, behavior: "smooth" });
     }
   };
@@ -62,10 +62,10 @@ export const StickyCategoryNav = ({ items }: StickyCategoryNavProps) => {
                 data-nav-id={item.id}
                 onClick={() => handleClick(item.id)}
                 className={cn(
-                  "shrink-0 rounded-full px-4 h-10 inline-flex items-center justify-center",
-                  "font-sans text-[13px] font-extrabold transition-colors whitespace-nowrap",
+                  "shrink-0 px-3.5 h-9 inline-flex items-center justify-center",
+                  "font-sans text-[12px] font-extrabold uppercase tracking-[0.1em] transition-colors whitespace-nowrap",
                   active
-                    ? "bg-terra-forte text-white shadow-sm"
+                    ? "bg-noite text-white"
                     : "text-tinta-suave hover:text-noite hover:bg-white"
                 )}
                 aria-current={active ? "true" : undefined}

@@ -12,7 +12,7 @@ interface GuideSectionProps {
   printBreak?: boolean;
 }
 
-/** Seção do guia no padrão RIOS: rótulo, número em pílula terracota e título com fio. */
+/** Caderno do jornal: fio duplo, número, rótulo, título grande e abertura em colunas. */
 export const GuideSection = ({
   id,
   title,
@@ -23,19 +23,19 @@ export const GuideSection = ({
   className,
   printBreak,
 }: GuideSectionProps) => {
+  const curto = typeof intro === "string" && intro.length < 170;
   return (
-    <section
-      id={id}
-      className={cn("rios-section", printBreak && "page-break", className)}
-    >
-      <div className="rios-section-inner">
-        <header className="rios-section-head">
-          {label && <span className="rot">{label}</span>}
-          <h2 className="tit-secao">
-            {number && <span className="num" aria-hidden>{number}</span>}
-            <span className="t">{title}</span>
-          </h2>
-          {intro && <p className="rios-section-intro">{intro}</p>}
+    <section id={id} className={cn("caderno", printBreak && "page-break", className)}>
+      <div className="miolo">
+        <header className="caderno-cabeca">
+          <div className="caderno-faixa">
+            <span className="caderno-num">
+              Caderno {number && <b>{number}</b>}
+            </span>
+            {label && <span>{label}</span>}
+          </div>
+          <h2 className="caderno-titulo">{title}</h2>
+          {intro && <p className={cn("caderno-intro", curto && "curto")}>{intro}</p>}
         </header>
         {children}
       </div>
