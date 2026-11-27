@@ -66,19 +66,19 @@ export function HeaderEvents() {
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="inline-flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-purple-100/80 to-pink-100/80 rounded-full border border-purple-200/50 shadow-sm hover:shadow-md transition-shadow"
+          className="inline-flex items-center gap-2 h-9 px-3 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-white hover:bg-white/20 transition-colors"
           aria-label="Eventos"
         >
-          <Calendar className="h-4 w-4 text-purple-600" />
+          <Calendar className="h-4 w-4 text-terra-clara shrink-0" />
           {next ? (
-            <span className="text-xs sm:text-sm text-foreground font-medium truncate max-w-[160px] sm:max-w-[260px]">
+            <span className="hidden sm:inline text-sm text-white font-bold truncate max-w-[260px]">
               {next.isOngoing && (
-                <span className="mr-1 text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full font-semibold">
+                <span className="mr-1 text-[10px] bg-terra-forte text-white px-1.5 py-0.5 rounded-full font-extrabold uppercase tracking-wide">
                   {ongoingLabel}
                 </span>
               )}
               {next.title}
-              <span className="text-muted-foreground ml-1.5 hidden sm:inline">· {next.dateLabel}</span>
+              <span className="text-white/70 ml-1.5 hidden sm:inline">· {next.dateLabel}</span>
             </span>
           ) : (
             <span className="text-xs text-muted-foreground">—</span>

@@ -22,13 +22,13 @@ const CABO_FRIO_LAT = -22.8789;
 const CABO_FRIO_LNG = -42.0189;
 
 const weatherCodeToIcon = (code: number) => {
-  if (code === 0 || code === 1) return <Sun className="h-6 w-6 text-yellow-500" />;
-  if (code >= 2 && code <= 3) return <Cloud className="h-6 w-6 text-gray-400" />;
-  if (code >= 45 && code <= 48) return <Cloud className="h-6 w-6 text-gray-500" />;
-  if (code >= 51 && code <= 67) return <CloudRain className="h-6 w-6 text-blue-400" />;
-  if (code >= 71 && code <= 86) return <CloudRain className="h-6 w-6 text-blue-300" />;
-  if (code >= 95 && code <= 99) return <CloudRain className="h-6 w-6 text-purple-500" />;
-  return <Sun className="h-6 w-6 text-yellow-500" />;
+  if (code === 0 || code === 1) return <Sun className="h-6 w-6 text-terra-clara" />;
+  if (code >= 2 && code <= 3) return <Cloud className="h-6 w-6 text-white/80" />;
+  if (code >= 45 && code <= 48) return <Cloud className="h-6 w-6 text-white/70" />;
+  if (code >= 51 && code <= 67) return <CloudRain className="h-6 w-6 text-azul-claro" />;
+  if (code >= 71 && code <= 86) return <CloudRain className="h-6 w-6 text-azul-claro" />;
+  if (code >= 95 && code <= 99) return <CloudRain className="h-6 w-6 text-azul-claro" />;
+  return <Sun className="h-6 w-6 text-terra-clara" />;
 };
 
 const weatherCodeToDescription = (code: number, lang: string): string => {
@@ -164,8 +164,8 @@ export function WeatherWidget() {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 px-3 py-2 bg-sky-100/50 rounded-full border border-sky-200/50">
-        <Loader2 className="h-4 w-4 animate-spin text-sky-500" />
+      <div className="flex items-center gap-2 h-9 px-3 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-white">
+        <Loader2 className="h-4 w-4 animate-spin text-white/70" />
         <span className="text-xs text-muted-foreground">...</span>
       </div>
     );
@@ -173,22 +173,22 @@ export function WeatherWidget() {
 
   if (error || !weather) {
     return (
-      <div className="flex items-center gap-2 px-3 py-2 bg-red-100/50 rounded-full border border-red-200/50">
-        <Cloud className="h-4 w-4 text-red-400" />
-        <span className="text-xs text-red-600">--°C</span>
+      <div className="flex items-center gap-2 h-9 px-3 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-white">
+        <Cloud className="h-4 w-4 text-white/70" />
+        <span className="text-xs text-white/80">--°C</span>
       </div>
     );
   }
 
   return (
-    <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-sky-100/80 to-cyan-100/80 rounded-full border border-sky-200/50 shadow-sm">
+    <div className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-white">
       <div className="scale-75 -my-1">
         {weatherCodeToIcon(weather.current.weatherCode)}
       </div>
-      <span className="text-sm font-semibold text-foreground">
+      <span className="text-sm font-extrabold text-white">
         {weather.current.temperature}°C
       </span>
-      <span className="text-xs text-muted-foreground hidden sm:inline">
+      <span className="text-xs text-white/70 hidden sm:inline">
         {weatherCodeToDescription(weather.current.weatherCode, language)}
       </span>
     </div>

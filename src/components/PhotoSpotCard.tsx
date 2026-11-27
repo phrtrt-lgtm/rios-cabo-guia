@@ -52,7 +52,7 @@ export const PhotoSpotCard = ({
         {/* Content */}
         <div className="flex-1 min-w-0 flex flex-col">
           <div className="flex items-start justify-between gap-2 mb-1">
-            <h3 className="font-display text-base sm:text-lg font-semibold text-primary leading-tight truncate">
+            <h3 className="font-display text-[17px] sm:text-lg font-bold text-noite leading-tight truncate">
               {name}
             </h3>
             <DistanceBadge

@@ -88,7 +88,7 @@ export const RestaurantCard = ({
         {/* Content */}
         <div className="flex-1 min-w-0 flex flex-col">
           <div className="flex items-start justify-between gap-2 mb-1">
-            <h4 className="font-display text-base sm:text-lg font-semibold text-primary leading-tight truncate">
+            <h4 className="font-display text-[17px] sm:text-lg font-bold text-noite leading-tight truncate">
               {name}
             </h4>
             {distanceBadge && <div className="flex-shrink-0">{distanceBadge}</div>}

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
 import { cn } from "@/lib/utils";
+import riosLogo from "@/assets/rios-logo-mono.png";
 
 export interface CategoryNavItem {
   id: string;
@@ -18,54 +19,62 @@ export const StickyCategoryNav = ({ items }: StickyCategoryNavProps) => {
   );
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // auto-scroll active pill into view
+  // mantém a pílula ativa à vista, rolando só o trilho (nunca a página)
   useEffect(() => {
-    if (!activeId || !containerRef.current) return;
-    const el = containerRef.current.querySelector<HTMLButtonElement>(
-      `[data-nav-id="${activeId}"]`
-    );
+    const trilho = containerRef.current;
+    if (!activeId || !trilho) return;
+    const el = trilho.querySelector<HTMLButtonElement>(`[data-nav-id="${activeId}"]`);
     if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      const alvo = el.offsetLeft - trilho.clientWidth / 2 + el.clientWidth / 2;
+      trilho.scrollTo({ left: alvo, behavior: "smooth" });
     }
   }, [activeId]);
 
   const handleClick = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
-      const y = el.getBoundingClientRect().top + window.scrollY - 72;
+      const y = el.getBoundingClientRect().top + window.scrollY - 60;
       window.scrollTo({ top: y, behavior: "smooth" });
     }
   };
 
   return (
-    <nav
-      className="sticky top-0 z-40 border-b border-border/60 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/75 no-print"
-      aria-label="Categorias"
-    >
-      <div
-        ref={containerRef}
-        className="flex gap-2 overflow-x-auto snap-x snap-mandatory scrollbar-none px-4 py-2"
-      >
-        {items.map((item) => {
-          const active = item.id === activeId;
-          return (
-            <button
-              key={item.id}
-              data-nav-id={item.id}
-              onClick={() => handleClick(item.id)}
-              className={cn(
-                "tap-target snap-start shrink-0 rounded-full px-4 h-11 inline-flex items-center justify-center",
-                "font-sans text-[11px] uppercase tracking-[0.18em] font-semibold transition-colors",
-                active
-                  ? "bg-secondary text-secondary-foreground shadow-sm"
-                  : "text-foreground/70 hover:text-foreground hover:bg-muted"
-              )}
-              aria-current={active ? "true" : undefined}
-            >
-              {item.label}
-            </button>
-          );
-        })}
+    <nav className="rios-nav no-print" aria-label="Categorias">
+      <div className="mx-auto flex max-w-[1180px] items-center gap-3 pl-4 md:pl-6">
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className="hidden md:inline-flex shrink-0 items-center"
+          aria-label="Voltar ao início"
+        >
+          <img src={riosLogo} alt="RIOS" className="rios-nav-logo" />
+        </button>
+        <span className="hidden md:block h-5 w-px bg-fio shrink-0" aria-hidden />
+        <div
+          ref={containerRef}
+          className="flex gap-1.5 overflow-x-auto scrollbar-none py-2 pr-4"
+        >
+          {items.map((item) => {
+            const active = item.id === activeId;
+            return (
+              <button
+                key={item.id}
+                data-nav-id={item.id}
+                onClick={() => handleClick(item.id)}
+                className={cn(
+                  "shrink-0 rounded-full px-4 h-10 inline-flex items-center justify-center",
+                  "font-sans text-[13px] font-extrabold transition-colors whitespace-nowrap",
+                  active
+                    ? "bg-terra-forte text-white shadow-sm"
+                    : "text-tinta-suave hover:text-noite hover:bg-white"
+                )}
+                aria-current={active ? "true" : undefined}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </nav>
   );

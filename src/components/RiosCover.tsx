@@ -1,46 +1,78 @@
-import { ChevronDown } from "lucide-react";
+import { ArrowDown, Waves, Utensils, ShoppingCart, Palmtree, Mountain, Camera, Route } from "lucide-react";
 import { WeatherWidget } from "@/components/WeatherWidget";
 import { HeaderEvents } from "@/components/HeaderEvents";
 import { LanguageSelector } from "@/components/LanguageSelector";
-import { useLanguage } from "@/contexts/LanguageContext";
+import heroImage from "@/assets/hero-cabo-frio.jpg";
+import riosLogo from "@/assets/rios-logo-mono.png";
 
 interface RiosCoverProps {
-  onExplore: () => void;
+  onNavigate: (id: string) => void;
+  onBuildItinerary: () => void;
 }
 
-export const RiosCover = ({ onExplore }: RiosCoverProps) => {
-  const { t } = useLanguage();
+const ATALHOS = [
+  { id: "praias", label: "Praias", icon: Waves },
+  { id: "gastronomia", label: "Onde comer", icon: Utensils },
+  { id: "utilidades", label: "Mercado e farmácia", icon: ShoppingCart },
+  { id: "arraial", label: "Arraial e Búzios", icon: Palmtree },
+  { id: "trilhas", label: "Trilhas", icon: Mountain },
+  { id: "fotospots", label: "Melhores fotos", icon: Camera },
+];
 
+export const RiosCover = ({ onNavigate, onBuildItinerary }: RiosCoverProps) => {
   return (
-    <section className="rios-cover">
-      {/* decorative circles */}
-      <span className="rios-cover-circle rios-cover-circle-tr" aria-hidden />
-      <span className="rios-cover-circle rios-cover-circle-bl" aria-hidden />
+    <header className="rios-cover">
+      <img
+        src={heroImage}
+        alt=""
+        aria-hidden
+        className="rios-cover-foto"
+        loading="eager"
+      />
 
-      {/* top toolbar */}
-      <div className="relative z-10 flex items-center justify-end gap-2">
-        <WeatherWidget />
-        <HeaderEvents />
-        <LanguageSelector />
+      {/* barra do topo */}
+      <div className="rios-cover-topo relative z-10">
+        <img src={riosLogo} alt="RIOS Hospedagens" className="rios-cover-logo logo-branco" />
+        <div className="flex items-center gap-2">
+          <WeatherWidget />
+          <HeaderEvents />
+          <LanguageSelector />
+        </div>
       </div>
 
-      {/* wordmark + content */}
-      <div className="relative z-10 mt-6 md:mt-8">
-        <p className="rios-tagline">Hospedagens · Cabo Frio</p>
-        <h1 className="rios-wordmark">RIOS</h1>
-        <hr className="rios-cover-divider" />
-        <h2 className="rios-cover-title">
-          Guia de Cabo Frio, Arraial do Cabo & Búzios
-        </h2>
-        <p className="rios-cover-welcome">
-          Praias, restaurantes, mercado da esquina e roteiros — feito por quem mora aqui.
+      {/* conteúdo */}
+      <div className="rios-cover-corpo relative z-10">
+        <span className="chip">Guia do hóspede · Região dos Lagos</span>
+
+        <h1 className="rios-cover-titulo">
+          Cabo Frio do jeito de <em>quem mora aqui</em>
+        </h1>
+
+        <p className="rios-cover-sub">
+          As praias que a gente frequenta, onde comer bem, o mercado mais perto da sua casa,
+          trilhas e passeios para Arraial do Cabo e Búzios.
         </p>
 
-        <button onClick={onExplore} className="rios-cover-cta" type="button">
-          {t("common.buildItinerary") ? "Explorar o guia" : "Explorar"}
-          <ChevronDown className="h-4 w-4" />
-        </button>
+        <div className="rios-cover-acoes">
+          <button type="button" className="btn-terra" onClick={() => onNavigate("praias")}>
+            Começar pelas praias
+            <ArrowDown className="h-4 w-4" />
+          </button>
+          <button type="button" className="btn-vidro" onClick={onBuildItinerary}>
+            <Route className="h-4 w-4" />
+            Montar meu roteiro
+          </button>
+        </div>
+
+        <nav className="rios-atalhos" aria-label="Atalhos do guia">
+          {ATALHOS.map(({ id, label, icon: Icon }) => (
+            <button key={id} type="button" className="rios-atalho" onClick={() => onNavigate(id)}>
+              <Icon aria-hidden />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
       </div>
-    </section>
+    </header>
   );
 };

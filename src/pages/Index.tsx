@@ -20,7 +20,7 @@ import { MapPin, Phone, Clock, ExternalLink, Menu, Home, Utensils, ShoppingBag, 
 import { cn } from "@/lib/utils";
 import { distanceService, ETAResult } from "@/services/distance.service";
 import { allPlaces, touristPlaces, utilityPlaces, arraialPlaces, buziosPlaces } from "@/data/places";
-import { trails } from "@/data/trails";
+import { trails, type Trail } from "@/data/trails";
 import { TrailCard } from "@/components/TrailCard";
 import { photospots } from "@/data/photospots";
 import { PhotoSpotCard } from "@/components/PhotoSpotCard";
@@ -29,11 +29,6 @@ import { runningRoutes, extensionRoutes } from "@/data/routes";
 import { getPlaceImage } from "@/data/placeImages";
 import { RouteCard } from "@/components/RouteCard";
 import { WeatherWidget } from "@/components/WeatherWidget";
-import heroImage from "@/assets/hero-cabo-frio.jpg";
-import mapImage from "@/assets/map-illustration.jpg";
-import riosLogo from "@/assets/rios-logo-full.png";
-import riosLogoHeader from "@/assets/rios-logo-header.png";
-import riosLogoFooter from "@/assets/rios-logo-footer.png";
 
 
 // Beach images
@@ -159,47 +154,94 @@ const placeInfo: Record<string, { description: string; tips?: string }> = {
   },
 };
 
-// Trail filter chips — replaces the four <select> dropdowns with tap-friendly
-// toggle chips. Toggling is purely visual for now (matches the pre-existing
-// non-functional selects); filtered listing per-city remains section-scoped.
-const TRAIL_FILTER_GROUPS: { key: string; label: string; options: string[] }[] = [
-  { key: 'cidade', label: 'Cidade', options: ['Cabo Frio', 'Arraial do Cabo', 'Búzios'] },
-  { key: 'nivel', label: 'Nível', options: ['Fácil', 'Fácil-Moderado', 'Moderado'] },
-  { key: 'duracao', label: 'Duração', options: ['<1h', '1-2h', '2-4h'] },
-  { key: 'vista', label: 'Vista', options: ['Mirante', 'Costão', 'Piscinas', 'Dunas', 'Praia'] },
+// Filtros de trilha: chips que filtram de verdade. Dentro de um grupo vale
+// qualquer opção marcada; entre grupos, todas as condições.
+type TrailFilterState = Record<string, Set<string>>;
+
+const TRAIL_FILTER_GROUPS: {
+  key: string;
+  label: string;
+  options: { label: string; value: string }[];
+  get: (t: Trail) => string;
+}[] = [
+  {
+    key: 'cidade', label: 'Cidade', get: (t) => t.cidade,
+    options: [
+      { label: 'Cabo Frio', value: 'Cabo Frio' },
+      { label: 'Arraial do Cabo', value: 'Arraial do Cabo' },
+      { label: 'Búzios', value: 'Armação dos Búzios' },
+    ],
+  },
+  {
+    key: 'nivel', label: 'Nível', get: (t) => t.difficulty,
+    options: ['Fácil', 'Fácil-Moderado', 'Moderado'].map((v) => ({ label: v, value: v })),
+  },
+  {
+    key: 'duracao', label: 'Duração', get: (t) => t.duration,
+    options: [
+      { label: 'Até 1h', value: 'curta' },
+      { label: '1 a 2h', value: 'média' },
+      { label: '2 a 4h', value: 'longa' },
+    ],
+  },
+  {
+    key: 'vista', label: 'Vista', get: (t) => t.viewType,
+    options: ['Mirante', 'Costão', 'Piscinas', 'Dunas', 'Praia'].map((v) => ({ label: v, value: v })),
+  },
 ];
 
-const TrailFilters = () => {
-  const [active, setActive] = useState<Record<string, Set<string>>>({});
-  const toggle = (group: string, opt: string) => {
-    setActive((prev) => {
-      const set = new Set(prev[group] ?? []);
-      if (set.has(opt)) set.delete(opt);
-      else set.add(opt);
-      return { ...prev, [group]: set };
-    });
+const trailMatches = (trail: Trail, active: TrailFilterState) =>
+  TRAIL_FILTER_GROUPS.every((g) => {
+    const set = active[g.key];
+    return !set || set.size === 0 || set.has(g.get(trail));
+  });
+
+const TrailFilters = ({
+  active,
+  onChange,
+  total,
+}: {
+  active: TrailFilterState;
+  onChange: (next: TrailFilterState) => void;
+  total: number;
+}) => {
+  const toggle = (group: string, value: string) => {
+    const set = new Set(active[group] ?? []);
+    if (set.has(value)) set.delete(value);
+    else set.add(value);
+    onChange({ ...active, [group]: set });
   };
+  const anyActive = Object.values(active).some((s) => s.size > 0);
   return (
-    <div className="mb-8 space-y-3">
-      <div className="flex items-center gap-2">
-        <Filter className="h-4 w-4 text-secondary" />
-        <h3 className="font-semibold text-secondary text-sm">Filtrar trilhas</h3>
+    <div className="mb-10 rounded-[20px] border border-fio bg-white p-4 md:p-5 space-y-4 no-print">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Filter className="h-4 w-4 text-terra-forte" />
+          <h3 className="font-display text-lg font-bold text-noite">Filtrar trilhas</h3>
+        </div>
+        <div className="flex items-center gap-3 text-sm font-bold text-tinta-suave">
+          <span aria-live="polite">{total} {total === 1 ? 'trilha' : 'trilhas'}</span>
+          {anyActive && (
+            <button type="button" onClick={() => onChange({})} className="text-terra-texto hover:underline">
+              Limpar
+            </button>
+          )}
+        </div>
       </div>
       {TRAIL_FILTER_GROUPS.map((group) => (
         <div key={group.key}>
-          <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground font-semibold mb-1.5">
-            {group.label}
-          </p>
+          <p className="rot mb-2">{group.label}</p>
           <div className="rios-chip-row -mx-1 px-1">
             {group.options.map((opt) => (
               <button
-                key={opt}
+                key={opt.value}
                 type="button"
-                className="rios-chip tap-target"
-                data-active={active[group.key]?.has(opt) ? 'true' : 'false'}
-                onClick={() => toggle(group.key, opt)}
+                className="rios-chip"
+                data-active={active[group.key]?.has(opt.value) ? 'true' : 'false'}
+                aria-pressed={active[group.key]?.has(opt.value) ? true : false}
+                onClick={() => toggle(group.key, opt.value)}
               >
-                {opt}
+                {opt.label}
               </button>
             ))}
           </div>
@@ -237,6 +279,8 @@ const Index = () => {
   const [sortByTime, setSortByTime] = useState(false);
   const [itineraryBuilderOpen, setItineraryBuilderOpen] = useState(false);
   const [showPhotoSpotsMap, setShowPhotoSpotsMap] = useState(false);
+  const [trailFilter, setTrailFilter] = useState<TrailFilterState>({});
+  const filteredTrails = useMemo(() => trails.filter((tr) => trailMatches(tr, trailFilter)), [trailFilter]);
 
   const [itineraryCount, setItineraryCount] = useState(0);
   const [fabPulse, setFabPulse] = useState(false);
@@ -258,7 +302,9 @@ const Index = () => {
 
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
-    element?.scrollIntoView({ behavior: 'smooth' });
+    if (!element) return;
+    const y = element.getBoundingClientRect().top + window.scrollY - 60;
+    window.scrollTo({ top: y, behavior: 'smooth' });
   };
 
   const handleOriginSet = async (newOrigin: { lat: number; lng: number; address: string }) => {
@@ -338,7 +384,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Cover */}
-      <RiosCover onExplore={() => scrollToSection('praias')} />
+      <RiosCover onNavigate={scrollToSection} onBuildItinerary={() => setItineraryBuilderOpen(true)} />
 
       {/* Sticky category navigation with scrollspy */}
       <StickyCategoryNav
@@ -436,14 +482,14 @@ const Index = () => {
       </GuideSection>
 
       {/* Utilidades */}
-      <GuideSection id="utilidades" number="02" label="Do dia a dia" title={t("section.utilities")} className="bg-muted/30" printBreak>
-        <p className="text-muted-foreground mb-8">
+      <GuideSection id="utilidades" number="02" label="Do dia a dia" title={t("section.utilities")} className="bg-white/60" printBreak>
+        <p className="rios-section-intro -mt-2 mb-8">
           {t("utilities.intro")}
         </p>
 
         {/* Farmácias */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-secondary mb-6">{t("category.pharmacies")}</h3>
+          <h3 className="rios-sub">{t("category.pharmacies")}</h3>
           <div className="rios-card-grid">
             <UtilityCard 
               name="Droga Raia"
@@ -490,7 +536,7 @@ const Index = () => {
 
         {/* Supermercados */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-secondary mb-6">Supermercados & Hortifruti</h3>
+          <h3 className="rios-sub">Supermercados & Hortifruti</h3>
           <div className="rios-card-grid">
             <UtilityCard 
               name="Supermercado Carone"
@@ -575,7 +621,7 @@ const Index = () => {
 
         {/* Lojas de Variedades */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-secondary mb-6">Variedades & Conveniência</h3>
+          <h3 className="rios-sub">Variedades & Conveniência</h3>
           <div className="rios-card-grid">
             <UtilityCard 
               name="Lojas Americanas"
@@ -602,7 +648,7 @@ const Index = () => {
 
         {/* Padarias */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-secondary mb-6">Padarias & Confeitarias</h3>
+          <h3 className="rios-sub">Padarias & Confeitarias</h3>
           <div className="rios-card-grid">
             <UtilityCard 
               name="Padaria Remmar"
@@ -647,7 +693,7 @@ const Index = () => {
 
         {/* Pet Shops */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-secondary mb-6">Pet Shops</h3>
+          <h3 className="rios-sub">Pet Shops</h3>
           <div className="rios-card-grid">
             <UtilityCard 
               name="Pés e Patas"
@@ -694,30 +740,30 @@ const Index = () => {
 
       {/* Shopping Park Lagos */}
       <GuideSection id="shopping" number="03" label="Resolve tudo num lugar só" title={t("section.shopping")} printBreak>
-        <div className="bg-card p-8 rounded-lg border border-border">
-          <p className="text-lg text-muted-foreground mb-6">
+        <div className="bg-card p-6 md:p-8 rounded-[20px] border border-fio">
+          <p className="text-base md:text-lg text-muted-foreground mb-6">
             {t("shopping.intro")}
           </p>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             <div>
-              <h4 className="font-semibold text-primary mb-2 flex items-center gap-2">
-                <MapPin className="h-5 w-5" /> Endereço
+              <h4 className="font-display text-lg font-bold text-noite mb-2 flex items-center gap-2">
+                <MapPin className="h-5 w-5 text-terra-forte" /> Endereço
               </h4>
               <p className="text-muted-foreground">Av. Henrique Terra, 1.700 – Palmeiras</p>
               <a 
                 href="https://www.google.com/maps/search/Shopping+Park+Lagos+Cabo+Frio" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-primary hover:underline mt-2"
+                className="inline-flex items-center gap-2 font-bold text-terra-texto hover:underline mt-2"
               >
                 <ExternalLink className="h-4 w-4" /> Como chegar
               </a>
             </div>
             
             <div>
-              <h4 className="font-semibold text-primary mb-2 flex items-center gap-2">
-                <Clock className="h-5 w-5" /> Horários
+              <h4 className="font-display text-lg font-bold text-noite mb-2 flex items-center gap-2">
+                <Clock className="h-5 w-5 text-terra-forte" /> Horários
               </h4>
               <ul className="text-sm text-muted-foreground space-y-1">
                 <li>• Lojas: Seg-Sáb 10h-22h, Dom 14h-20h</li>
@@ -727,9 +773,9 @@ const Index = () => {
             </div>
           </div>
 
-          <div className="bg-accent/10 p-4 rounded-lg border border-accent/20">
-            <h4 className="font-semibold text-accent mb-2">O que resolve aqui:</h4>
-            <p className="text-sm text-muted-foreground">
+          <div className="rios-nota">
+            <h4 className="font-display text-lg font-bold text-terra-texto mb-1">O que resolve aqui</h4>
+            <p className="text-sm">
               Farmácia 24h, supermercado, bancos/caixas eletrônicos, lojas de conveniência, 
               livraria, fast-food e restaurantes diversos.
             </p>
@@ -738,14 +784,14 @@ const Index = () => {
       </GuideSection>
 
       {/* Gastronomia */}
-      <GuideSection id="gastronomia" number="04" label="Onde a gente come" title={t("section.gastronomy")} className="bg-muted/30" printBreak>
-        <p className="text-muted-foreground mb-8">
+      <GuideSection id="gastronomia" number="04" label="Onde a gente come" title={t("section.gastronomy")} className="bg-white/60" printBreak>
+        <p className="rios-section-intro -mt-2 mb-8">
           {t("gastronomy.intro")}
         </p>
 
         {/* Italiano */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-secondary mb-6">{t("category.italian")}</h3>
+          <h3 className="rios-sub">{t("category.italian")}</h3>
           <div className="rios-card-grid">
             <RestaurantCard 
               name="Leña Casa Italiana"
@@ -784,7 +830,7 @@ const Index = () => {
 
         {/* Asiático */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-secondary mb-6">{t("category.asian")}</h3>
+          <h3 className="rios-sub">{t("category.asian")}</h3>
           <div className="rios-card-grid">
             <RestaurantCard 
 
@@ -824,7 +870,7 @@ const Index = () => {
 
         {/* Brasileiro */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-secondary mb-6">{t("category.brazilian")}</h3>
+          <h3 className="rios-sub">{t("category.brazilian")}</h3>
           <div className="rios-card-grid">
             <RestaurantCard 
               name="Picanha do Zé"
@@ -863,7 +909,7 @@ const Index = () => {
 
         {/* Passagem: bares, petiscos e música ao vivo */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-secondary mb-6">Passagem — Bares & Música ao Vivo</h3>
+          <h3 className="rios-sub">Passagem — Bares & Música ao Vivo</h3>
           <div className="rios-card-grid">
             <RestaurantCard
               name="The Duck Pub"
@@ -902,7 +948,7 @@ const Index = () => {
 
         {/* Hamburguerias */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-secondary mb-6">{t("category.burgers")}</h3>
+          <h3 className="rios-sub">{t("category.burgers")}</h3>
           <div className="rios-card-grid">
             <RestaurantCard 
               name="Paelo Hamburgueria"
@@ -942,7 +988,7 @@ const Index = () => {
 
         {/* Saudável */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-secondary mb-6">{t("category.healthy")}</h3>
+          <h3 className="rios-sub">{t("category.healthy")}</h3>
           <div className="rios-card-grid">
             <RestaurantCard 
               name="Bem Fresh"
@@ -965,7 +1011,7 @@ const Index = () => {
 
         {/* Cafés */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-secondary mb-6">Cafés & Doces</h3>
+          <h3 className="rios-sub">Cafés & Doces</h3>
           <div className="rios-card-grid">
             <RestaurantCard 
               name="Office Café"
@@ -1037,7 +1083,7 @@ const Index = () => {
 
         {/* Crepes */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-secondary mb-6">Crepes</h3>
+          <h3 className="rios-sub">Crepes</h3>
           <div className="rios-card-grid">
             <RestaurantCard 
               name="Los Crepes"
@@ -1060,7 +1106,7 @@ const Index = () => {
 
         {/* Buffet */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-secondary mb-6">{t("category.buffet")}</h3>
+          <h3 className="rios-sub">{t("category.buffet")}</h3>
           <div className="rios-card-grid">
             <RestaurantCard 
               name="Nova Onda"
@@ -1083,17 +1129,17 @@ const Index = () => {
       </GuideSection>
 
       {/* Arraial do Cabo */}
-      <GuideSection id="arraial" number="05" label="Vale o passeio" title={t("section.arraial")} className="bg-muted/30" printBreak>
-        <p className="text-lg text-primary mb-4 font-semibold">
+      <GuideSection id="arraial" number="05" label="Vale o passeio" title={t("section.arraial")} className="bg-white/60" printBreak>
+        <p className="font-display text-xl md:text-2xl font-bold text-terra-texto mb-2">
           {t("arraial.subtitle")}
         </p>
-        <p className="text-muted-foreground mb-8">
+        <p className="rios-section-intro -mt-2 mb-8">
           {t("arraial.intro")}
         </p>
 
         {/* Praias & Pontos - Arraial */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-secondary mb-6 flex items-center gap-2">
+          <h3 className="rios-sub">
             <Waves className="h-6 w-6" /> {t("arraial.beachesTitle")}
           </h3>
           <div className="rios-card-grid">
@@ -1127,7 +1173,7 @@ const Index = () => {
 
         {/* Gastronomia Arraial */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-secondary mb-6 flex items-center gap-2">
+          <h3 className="rios-sub">
             <Utensils className="h-6 w-6" /> {t("arraial.gastroTitle")}
           </h3>
           <div className="rios-card-grid">
@@ -1139,9 +1185,9 @@ const Index = () => {
               category={t("category.seafood")}
               hours="Consultar horários"
             />
-            <div className="bg-accent/10 p-6 rounded-lg border border-accent/20 flex items-center">
-              <p className="text-sm text-muted-foreground">
-                <strong className="text-accent">{t("common.note")}:</strong> {t("arraial.fixiNote")}
+            <div className="rios-nota flex items-center">
+              <p className="text-sm">
+                <strong>{t("common.note")}:</strong> {t("arraial.fixiNote")}
               </p>
             </div>
           </div>
@@ -1149,12 +1195,12 @@ const Index = () => {
 
         {/* Roteiros Arraial */}
         <div className="mb-8">
-          <h3 className="text-2xl font-semibold text-secondary mb-6 flex items-center gap-2">
+          <h3 className="rios-sub">
             <MapPin className="h-6 w-6" /> {t("arraial.itinerariesTitle")}
           </h3>
           <div className="rios-card-grid">
-            <div className="bg-card p-6 rounded-lg border border-border">
-              <h4 className="font-semibold text-primary mb-3 flex items-center gap-2">
+            <div className="bg-card p-6 rounded-[20px] border border-fio">
+              <h4 className="font-display text-lg font-bold text-noite mb-3 flex items-center gap-2">
                 <Mountain className="h-5 w-5" /> {t("arraial.classicVisual")}
               </h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
@@ -1164,8 +1210,8 @@ const Index = () => {
                 <li className="flex items-start gap-2"><span className="text-primary mt-1">🍽️</span><span>{t("arraial.cv.night")}</span></li>
               </ul>
             </div>
-            <div className="bg-card p-6 rounded-lg border border-border">
-              <h4 className="font-semibold text-primary mb-3 flex items-center gap-2">
+            <div className="bg-card p-6 rounded-[20px] border border-fio">
+              <h4 className="font-display text-lg font-bold text-noite mb-3 flex items-center gap-2">
                 <Waves className="h-5 w-5" /> {t("arraial.seaTrail")}
               </h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
@@ -1180,16 +1226,16 @@ const Index = () => {
 
       {/* Búzios */}
       <GuideSection id="buzios" number="06" label="Charme e agito" title={t("section.buzios")} printBreak>
-        <p className="text-lg text-primary mb-4 font-semibold">
+        <p className="font-display text-xl md:text-2xl font-bold text-terra-texto mb-2">
           {t("buzios.subtitle")}
         </p>
-        <p className="text-muted-foreground mb-8">
+        <p className="rios-section-intro -mt-2 mb-8">
           {t("buzios.intro")}
         </p>
 
         {/* Praias & Pontos - Búzios */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-secondary mb-6 flex items-center gap-2">
+          <h3 className="rios-sub">
             <Palmtree className="h-6 w-6" /> Praias & Pontos Turísticos
           </h3>
           <div className="rios-card-grid">
@@ -1223,12 +1269,12 @@ const Index = () => {
 
         {/* Gastronomia Búzios */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-secondary mb-6 flex items-center gap-2">
+          <h3 className="rios-sub">
             <Utensils className="h-6 w-6" /> {t("buzios.gastroTitle")}
           </h3>
           <div className="rios-card-grid">
-            <div className="bg-card p-6 rounded-lg border border-border">
-              <h4 className="font-semibold text-primary mb-3 flex items-center gap-2">
+            <div className="bg-card p-6 rounded-[20px] border border-fio">
+              <h4 className="font-display text-lg font-bold text-noite mb-3 flex items-center gap-2">
                 <MapPin className="h-5 w-5" /> Porto da Barra
               </h4>
               <p className="text-muted-foreground mb-4">{t("buzios.portoBarra")}</p>
@@ -1237,8 +1283,8 @@ const Index = () => {
                 <p className="flex items-center gap-2"><Phone className="h-4 w-4 text-primary" /><span>{t("buzios.portoBarra.reserve")}</span></p>
               </div>
             </div>
-            <div className="bg-card p-6 rounded-lg border border-border">
-              <h4 className="font-semibold text-primary mb-3 flex items-center gap-2">
+            <div className="bg-card p-6 rounded-[20px] border border-fio">
+              <h4 className="font-display text-lg font-bold text-noite mb-3 flex items-center gap-2">
                 <MapPin className="h-5 w-5" /> Rua das Pedras
               </h4>
               <p className="text-muted-foreground mb-4">{t("buzios.ruaDasPedras")}</p>
@@ -1274,12 +1320,12 @@ const Index = () => {
 
         {/* Roteiros Búzios */}
         <div className="mb-8">
-          <h3 className="text-2xl font-semibold text-secondary mb-6 flex items-center gap-2">
+          <h3 className="rios-sub">
             <MapPin className="h-6 w-6" /> {t("buzios.itinerariesTitle")}
           </h3>
           <div className="rios-card-grid">
-            <div className="bg-card p-6 rounded-lg border border-border">
-              <h4 className="font-semibold text-primary mb-3 flex items-center gap-2">
+            <div className="bg-card p-6 rounded-[20px] border border-fio">
+              <h4 className="font-display text-lg font-bold text-noite mb-3 flex items-center gap-2">
                 <Mountain className="h-5 w-5" /> {t("buzios.classicPostcard")}
               </h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
@@ -1289,8 +1335,8 @@ const Index = () => {
               </ul>
             </div>
 
-            <div className="bg-card p-6 rounded-lg border border-border">
-              <h4 className="font-semibold text-primary mb-3 flex items-center gap-2">
+            <div className="bg-card p-6 rounded-[20px] border border-fio">
+              <h4 className="font-display text-lg font-bold text-noite mb-3 flex items-center gap-2">
                 <Waves className="h-5 w-5" /> Pôr do Sol em Manguinhos
               </h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
@@ -1314,152 +1360,85 @@ const Index = () => {
 
       {/* Trilhas */}
       <GuideSection id="trilhas" number="07" label="Aventura a pé" title={t("section.trails")} printBreak>
-        <p className="text-lg text-muted-foreground mb-8">
+        <p className="rios-section-intro -mt-2 mb-8">
           {t("trails.intro")}
         </p>
 
         {/* Filtros de trilhas — chips horizontais togáveis (mantém filtro visual; lógica de listagem por cidade nas grids abaixo) */}
-        <TrailFilters />
+        <TrailFilters active={trailFilter} onChange={setTrailFilter} total={filteredTrails.length} />
 
 
         {/* Card informativo sobre Praia do Farol */}
-        <div className="mb-8 p-6 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+        <div className="rios-nota mb-8">
           <div className="flex items-start gap-3">
-            <Info className="h-5 w-5 text-amber-600 dark:text-amber-500 mt-1 shrink-0" />
+            <Info className="h-5 w-5 text-terra-forte mt-0.5 shrink-0" />
             <div>
-              <h3 className="font-semibold text-amber-900 dark:text-amber-400 mb-2">
-                Praia do Farol (Ilha do Farol) - Acesso apenas por barco
+              <h3 className="font-display text-lg font-bold text-noite mb-1">
+                Praia do Farol: só de barco
               </h3>
-              <p className="text-sm text-amber-800 dark:text-amber-300 mb-3">
-                A famosa Praia do Farol não possui acesso terrestre. A visita é controlada pela Marinha 
-                e feita exclusivamente por passeios de barco autorizados que saem da Marina dos Anjos.
+              <p className="text-sm mb-3">
+                A Praia do Farol, na Ilha do Farol, não tem acesso por terra. A visita é controlada pela Marinha
+                e feita só em passeios de barco autorizados, que saem da Marina dos Anjos.
               </p>
-              <Button
-                variant="outline"
-                size="sm"
-                asChild
-                className="border-amber-500/50 hover:bg-amber-500/10"
+              <a
+                href="https://www.google.com/maps?q=Marina+dos+Anjos+Arraial+do+Cabo"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-sm font-bold text-terra-texto hover:underline"
               >
-                <a
-                  href="https://www.google.com/maps?q=Marina+dos+Anjos+Arraial+do+Cab o"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="gap-2"
-                >
-                  <MapPin className="h-4 w-4" />
-                  Ver ponto de embarque
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              </Button>
+                <MapPin className="h-4 w-4" />
+                Ver ponto de embarque
+                <ExternalLink className="h-3 w-3" />
+              </a>
             </div>
           </div>
         </div>
 
-        {/* Cabo Frio */}
-        <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-primary mb-6 flex items-center gap-2">
-            <Mountain className="h-6 w-6" />
-            Cabo Frio
-          </h3>
-          <div className="rios-card-grid">
-            {trails
-              .filter(trail => trail.cidade === 'Cabo Frio')
-              .map(trail => {
-                const eta = getETA(trail.id);
-                const photo = getPlaceImage(trail.id);
-                const enriched = photo ? { ...trail, imageUrl: trail.imageUrl ?? photo.src, imageCredit: trail.imageCredit ?? photo.credit } : trail;
-                return (
-                  <TrailCard
-                    key={trail.id}
-                    trail={enriched}
-                    walkingMinutes={eta?.walkingMinutes || null}
-                    drivingMinutes={eta?.drivingMinutes || null}
-                    currentMode={currentMode}
-                    isFallback={eta?.isFallback}
-                    originAddress={origin?.address}
-                  />
-                );
-              })}
+        {[
+          { cidade: 'Cabo Frio', icon: Mountain },
+          { cidade: 'Arraial do Cabo', icon: Waves },
+          { cidade: 'Armação dos Búzios', icon: Palmtree },
+        ].map(({ cidade, icon: CityIcon }) => {
+          const lista = filteredTrails.filter((trail) => trail.cidade === cidade);
+          if (lista.length === 0) return null;
+          return (
+            <div key={cidade} className="mb-12">
+              <h3 className="rios-sub">
+                <CityIcon className="h-6 w-6" />
+                {cidade}
+              </h3>
+              <div className="rios-card-grid">
+                {lista.map((trail) => {
+                  const eta = getETA(trail.id);
+                  const photo = getPlaceImage(trail.id);
+                  const enriched = photo ? { ...trail, imageUrl: trail.imageUrl ?? photo.src, imageCredit: trail.imageCredit ?? photo.credit } : trail;
+                  return (
+                    <TrailCard
+                      key={trail.id}
+                      trail={enriched}
+                      walkingMinutes={eta?.walkingMinutes || null}
+                      drivingMinutes={eta?.drivingMinutes || null}
+                      currentMode={currentMode}
+                      isFallback={eta?.isFallback}
+                      originAddress={origin?.address}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+        {filteredTrails.length === 0 && (
+          <div className="rios-nota mb-12">
+            Nenhuma trilha com esses filtros. <button type="button" className="font-bold text-terra-texto hover:underline" onClick={() => setTrailFilter({})}>Limpar filtros</button>
           </div>
-        </div>
-
-        {/* Arraial do Cabo */}
-        <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-primary mb-6 flex items-center gap-2">
-            <Waves className="h-6 w-6" />
-            Arraial do Cabo
-          </h3>
-          <div className="rios-card-grid">
-            {trails
-              .filter(trail => trail.cidade === 'Arraial do Cabo')
-              .map(trail => {
-                const eta = getETA(trail.id);
-                const photo = getPlaceImage(trail.id);
-                const enriched = photo ? { ...trail, imageUrl: trail.imageUrl ?? photo.src, imageCredit: trail.imageCredit ?? photo.credit } : trail;
-                return (
-                  <TrailCard
-                    key={trail.id}
-                    trail={enriched}
-                    walkingMinutes={eta?.walkingMinutes || null}
-                    drivingMinutes={eta?.drivingMinutes || null}
-                    currentMode={currentMode}
-                    isFallback={eta?.isFallback}
-                    originAddress={origin?.address}
-                  />
-                );
-              })}
-          </div>
-        </div>
-
-        {/* Búzios */}
-        <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-primary mb-6 flex items-center gap-2">
-            <Palmtree className="h-6 w-6" />
-            Armação dos Búzios
-          </h3>
-          <div className="rios-card-grid">
-            {trails
-              .filter(trail => trail.cidade === 'Armação dos Búzios')
-              .map(trail => {
-                const eta = getETA(trail.id);
-                const photo = getPlaceImage(trail.id);
-                const enriched = photo ? { ...trail, imageUrl: trail.imageUrl ?? photo.src, imageCredit: trail.imageCredit ?? photo.credit } : trail;
-                return (
-                  <TrailCard
-                    key={trail.id}
-                    trail={enriched}
-                    walkingMinutes={eta?.walkingMinutes || null}
-                    drivingMinutes={eta?.drivingMinutes || null}
-                    currentMode={currentMode}
-                    isFallback={eta?.isFallback}
-                    originAddress={origin?.address}
-                  />
-                );
-              })}
-          </div>
-        </div>
-
-      {/* Botão PDF */}
-        <div className="flex justify-center mt-8">
-          <Button
-            variant="secondary"
-            size="lg"
-            className="gap-2"
-            onClick={() => {
-              // TODO: Implementar geração de PDF
-              console.log('Gerar PDF das trilhas');
-            }}
-          >
-            <Download className="h-5 w-5" />
-            Baixar PDF das Trilhas
-          </Button>
-        </div>
+        )}
       </GuideSection>
 
       {/* Foto-spots */}
       <GuideSection id="fotospots" number="08" label="Melhores ângulos" title={t("section.photospots")} printBreak>
         <div className="flex flex-col gap-6 mb-8">
-          <p className="text-lg text-muted-foreground">
+          <p className="rios-section-intro -mt-2">
             {t("photospots.intro")}
           </p>
           
@@ -1486,7 +1465,7 @@ const Index = () => {
 
         {/* Cabo Frio */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-primary mb-6 flex items-center gap-2">
+          <h3 className="rios-sub">
             <Camera className="h-6 w-6" />
             Cabo Frio
           </h3>
@@ -1518,7 +1497,7 @@ const Index = () => {
 
         {/* Arraial do Cabo */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-primary mb-6 flex items-center gap-2">
+          <h3 className="rios-sub">
             <Waves className="h-6 w-6" />
             Arraial do Cabo
           </h3>
@@ -1550,7 +1529,7 @@ const Index = () => {
 
         {/* Búzios */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-primary mb-6 flex items-center gap-2">
+          <h3 className="rios-sub">
             <Palmtree className="h-6 w-6" />
             Armação dos Búzios
           </h3>
@@ -1584,13 +1563,13 @@ const Index = () => {
 
       {/* Rotas para correr/pedalar */}
       <GuideSection id="rotas" number="09" label="Corrida e bike" title={t("section.routes")} printBreak>
-        <p className="text-lg text-muted-foreground mb-8">
+        <p className="rios-section-intro -mt-2 mb-8">
           {t("routes.intro")}
         </p>
 
         {/* Cabo Frio - Rotas principais */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-primary mb-6 flex items-center gap-2">
+          <h3 className="rios-sub">
             <Route className="h-6 w-6" />
             {t("routes.mainRoutes")}
           </h3>
@@ -1624,7 +1603,7 @@ const Index = () => {
 
         {/* Extensões - Arraial e Búzios */}
         <div className="mb-12">
-          <h3 className="text-2xl font-semibold text-primary mb-6 flex items-center gap-2">
+          <h3 className="rios-sub">
             <Navigation className="h-6 w-6" />
             Extensões — Arraial do Cabo & Búzios
           </h3>
@@ -1659,18 +1638,34 @@ const Index = () => {
 
       {/* Sobre Nós */}
       <GuideSection id="sobre" number="10" label="A gente por trás do guia" title={t("section.about")} printBreak>
-        <div className="bg-card p-8 rounded-lg border border-border text-center max-w-3xl mx-auto">
-          <img src={riosLogoFooter} alt="Rios Logo" className="mx-auto mb-6 h-16 object-contain" />
-          <p className="text-lg text-muted-foreground mb-6">
-            {t("about.description")}
-          </p>
-          <div className="flex justify-center">
-            <Button asChild variant="outline" size="lg">
-              <a href="https://www.airbnb.com.br" target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="mr-2 h-5 w-5" /> {t("common.seeOnAirbnb")}
-              </a>
-            </Button>
+        <div className="grid gap-6 md:grid-cols-[1.4fr_1fr] items-center bg-card p-6 md:p-10 rounded-[24px] border border-fio">
+          <div>
+            <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
+              {t("about.description")}
+            </p>
+            <a
+              href="https://www.airbnb.com.br/users/profile/1465782997269992090"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-terra mt-6"
+            >
+              {t("common.seeOnAirbnb")}
+              <ExternalLink className="h-4 w-4" />
+            </a>
           </div>
+          <ul className="grid grid-cols-2 gap-3">
+            {[
+              { valor: "11 anos", rotulo: "em Cabo Frio" },
+              { valor: "60", rotulo: "imóveis cuidados" },
+              { valor: "2.500", rotulo: "estadias por ano" },
+              { valor: "+3.000", rotulo: "avaliações no Airbnb" },
+            ].map((n) => (
+              <li key={n.rotulo} className="rounded-2xl bg-creme border border-fio p-4">
+                <span className="block font-display text-3xl font-extrabold text-terra-forte leading-none">{n.valor}</span>
+                <span className="mt-1 block text-xs font-bold uppercase tracking-[0.12em] text-tinta-suave">{n.rotulo}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </GuideSection>
 

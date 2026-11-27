@@ -6,16 +6,19 @@ interface GuideSectionProps {
   title: string;
   number?: string;
   label?: string;
+  intro?: ReactNode;
   children: ReactNode;
   className?: string;
   printBreak?: boolean;
 }
 
+/** Seção do guia no padrão RIOS: rótulo, número em pílula terracota e título com fio. */
 export const GuideSection = ({
   id,
   title,
   number,
   label,
+  intro,
   children,
   className,
   printBreak,
@@ -23,17 +26,19 @@ export const GuideSection = ({
   return (
     <section
       id={id}
-      className={cn("rios-section scroll-mt-24", printBreak && "page-break", className)}
+      className={cn("rios-section", printBreak && "page-break", className)}
     >
       <div className="rios-section-inner">
         <header className="rios-section-head">
-          {number && <span className="rios-section-num">{number}</span>}
-          {label && <span className="rios-section-label">{label}</span>}
-          <h2 className="rios-section-title">{title}</h2>
+          {label && <span className="rot">{label}</span>}
+          <h2 className="tit-secao">
+            {number && <span className="num" aria-hidden>{number}</span>}
+            <span className="t">{title}</span>
+          </h2>
+          {intro && <p className="rios-section-intro">{intro}</p>}
         </header>
         {children}
       </div>
-      <hr className="rios-section-divider" />
     </section>
   );
 };

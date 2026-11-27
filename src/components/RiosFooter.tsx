@@ -1,67 +1,70 @@
-import { MessageCircle, Instagram, Home, Mail } from "lucide-react";
+import { Instagram, Home, Mail, Globe } from "lucide-react";
+import riosLogo from "@/assets/rios-logo-mono.png";
+
+// TODO: incluir o WhatsApp da RIOS aqui quando o número for confirmado
+// (o guia antigo tinha um número de exemplo, 99999-9999).
+const CONTATOS = [
+  {
+    href: "https://instagram.com/rioshospedagens",
+    icon: Instagram,
+    label: "Instagram",
+    value: "@rioshospedagens",
+  },
+  {
+    href: "https://rioshospedagens.com.br",
+    icon: Globe,
+    label: "Site",
+    value: "rioshospedagens.com.br",
+  },
+  {
+    href: "https://www.airbnb.com.br/users/profile/1465782997269992090",
+    icon: Home,
+    label: "Airbnb",
+    value: "Nossos imóveis",
+  },
+  {
+    href: "mailto:contato@rioshospedagens.com.br",
+    icon: Mail,
+    label: "E-mail",
+    value: "contato@rioshospedagens.com.br",
+  },
+];
 
 export const RiosFooter = () => {
   return (
-    <footer className="rios-footer-wrap">
-      <div className="contact-card">
-        <p className="rios-tagline text-center" style={{ color: "var(--blue-light)" }}>
-          RIOS Hospedagens
+    <footer className="rios-footer escuro">
+      <div className="rios-footer-inner">
+        <span className="chip vazado">RIOS Hospedagens</span>
+        <h2 className="rios-footer-titulo">
+          Precisou de algo? <em>Fala com a gente.</em>
+        </h2>
+        <p className="rios-footer-sub">
+          Somos de Cabo Frio e respondemos rápido. Dúvida sobre o imóvel, uma indicação ou um
+          imprevisto: é só chamar.
         </p>
-        <h3>Fala com a gente</h3>
-        <p className="sub">A gente responde rápido — de verdade.</p>
 
         <div className="contact-grid">
-          <a
-            href="https://wa.me/5522999999999"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="contact-item"
-          >
-            <MessageCircle className="icon" />
-            <div>
-              <div className="label">WhatsApp</div>
-              <div className="value">(22) 99999-9999</div>
-            </div>
-          </a>
-          <a
-            href="https://instagram.com/rioshospedagens"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="contact-item"
-          >
-            <Instagram className="icon" />
-            <div>
-              <div className="label">Instagram</div>
-              <div className="value">@rioshospedagens</div>
-            </div>
-          </a>
-          <a
-            href="https://www.airbnb.com.br/users/profile/1465782997269992090"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="contact-item"
-          >
-            <Home className="icon" />
-            <div>
-              <div className="label">Airbnb</div>
-              <div className="value">Nossos imóveis</div>
-            </div>
-          </a>
-          <a
-            href="mailto:contato@rioshospedagens.com.br"
-            className="contact-item"
-          >
-            <Mail className="icon" />
-            <div>
-              <div className="label">E-mail</div>
-              <div className="value">contato@rioshospedagens.com.br</div>
-            </div>
-          </a>
+          {CONTATOS.map(({ href, icon: Icon, label, value }) => (
+            <a
+              key={label}
+              href={href}
+              target={href.startsWith("http") ? "_blank" : undefined}
+              rel="noopener noreferrer"
+              className="contact-item"
+            >
+              <Icon className="icon" aria-hidden />
+              <div className="min-w-0">
+                <div className="label">{label}</div>
+                <div className="value">{value}</div>
+              </div>
+            </a>
+          ))}
         </div>
 
-        <p className="rios-footer-copy">
-          © {new Date().getFullYear()} RIOS Hospedagens · Cabo Frio, RJ
-        </p>
+        <div className="rios-footer-base">
+          <img src={riosLogo} alt="RIOS" className="h-4 w-auto logo-branco opacity-80" />
+          <span>© {new Date().getFullYear()} RIOS Hospedagens · Cabo Frio, RJ</span>
+        </div>
       </div>
     </footer>
   );

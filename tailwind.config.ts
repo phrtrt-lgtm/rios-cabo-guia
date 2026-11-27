@@ -14,13 +14,21 @@ export default {
     },
     extend: {
       fontFamily: {
-        'montserrat': ['Inter', 'sans-serif'],
-        'sora': ['Fraunces', 'serif'],
-        'sans': ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
-        'display': ['Fraunces', 'Georgia', 'Times New Roman', 'serif'],
-        'serif': ['Fraunces', 'Georgia', 'serif'],
+        'sans': ['Mulish', 'Segoe UI', 'system-ui', '-apple-system', 'Roboto', 'sans-serif'],
+        'display': ['"Baloo 2"', 'Trebuchet MS', 'sans-serif'],
+        'serif': ['"Baloo 2"', 'Trebuchet MS', 'sans-serif'],
+        // aliases antigos
+        'montserrat': ['Mulish', 'sans-serif'],
+        'sora': ['"Baloo 2"', 'sans-serif'],
       },
       colors: {
+        // Paleta RIOS crua
+        noite: { DEFAULT: "#17334d", escura: "#0c1c2a" },
+        azul: { DEFAULT: "#1E507A", claro: "#6fb1dc" },
+        terra: { DEFAULT: "#DE5E32", forte: "#C74C20", texto: "#B5431A", clara: "#F2A27C" },
+        creme: "#FAF8F5",
+        tinta: { DEFAULT: "#17293a", suave: "#55677a" },
+        fio: "#e6e1d9",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
